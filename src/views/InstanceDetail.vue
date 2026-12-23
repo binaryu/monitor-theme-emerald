@@ -14,7 +14,7 @@ import { useNodesStore } from '@/stores/nodes'
 import * as financeHelper from '@/utils/financeHelper'
 import { formatDateTime } from '@/utils/helper'
 import { message } from '@/utils/message'
-import { formatOfflineTime, getTrafficUsed } from '@/utils/nodeHelpers'
+import { formatOfflineTime, getTrafficBase, getTrafficUsed } from '@/utils/nodeHelpers'
 import { getOSImage, getOSName } from '@/utils/osImageHelper'
 import { getFlagSrc, getRegionDisplayName } from '@/utils/regionHelper'
 import { getBillingCycleText, getExpireText, getExpireTextClass } from '@/utils/tagHelper'
@@ -216,6 +216,8 @@ const trafficUsed = computed(() => {
   return getTrafficUsed(data.value)
 })
 
+const trafficBase = computed<1000 | 1024>(() => data.value ? getTrafficBase(data.value) : 1024)
+
 const hasTrafficLimit = computed(() => (data.value?.traffic_limit ?? 0) > 0)
 
 const trafficUsedPercentage = computed(() => {
@@ -230,7 +232,7 @@ const trafficUsageText = computed(() => {
   if (!hasTrafficLimit.value)
     return '无限流量'
 
-  return `${formatBytes(trafficUsed.value)} / ${formatBytes(data.value?.traffic_limit ?? 0)}`
+  return `${formatBytes(trafficUsed.value, trafficBase.value)} / ${formatBytes(data.value?.traffic_limit ?? 0, trafficBase.value)}`
 })
 
 async function copyText(text?: string, label: string = '内容') {
@@ -408,9 +410,9 @@ const trafficProgressStyle = computed(() => ({
                     class="text-[11px] font-medium text-foreground/70 flex items-center gap-1 shrink-0"
                     title="总上传 / 总下载"
                   >
-                    <span>↑ {{ formatBytes(data?.net_total_up ?? 0) }}</span>
+                    <span>↑ {{ formatBytes(data?.net_total_up ?? 0, trafficBase) }}</span>
                     <span class="opacity-40">·</span>
-                    <span>↓ {{ formatBytes(data?.net_total_down ?? 0) }}</span>
+                    <span>↓ {{ formatBytes(data?.net_total_down ?? 0, trafficBase) }}</span>
                   </span>
                 </div>
                 <span class="text-xs sm:text-sm font-medium break-all">

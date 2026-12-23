@@ -11,7 +11,7 @@ import { useNodeFormatters } from '@/composables/useNodeFormatters'
 import { useNodePingDisplay } from '@/composables/useNodePingDisplay'
 import { useAppStore } from '@/stores/app'
 import { formatDateTime, getStatus } from '@/utils/helper'
-import { formatOfflineDuration, getCustomTags, getDiskPercentage, getMemPercentage, getPriceTags, getRemainingTimeTagClass, getRemarkTags, getTrafficUsed, getTrafficUsedPercentage, hasRegion, showTrafficProgress } from '@/utils/nodeHelpers'
+import { formatOfflineDuration, getCustomTags, getDiskPercentage, getMemPercentage, getPriceTags, getRemainingTimeTagClass, getRemarkTags, getTrafficBase, getTrafficUsed, getTrafficUsedPercentage, hasRegion, showTrafficProgress } from '@/utils/nodeHelpers'
 import { getOSImage, getOSName } from '@/utils/osImageHelper'
 import { getFlagSrc, getRegionDisplayName } from '@/utils/regionHelper'
 
@@ -51,6 +51,7 @@ const {
   topPingNetworks,
 } = useNodePingDisplay(() => props.node.uuid)
 
+const trafficBase = computed(() => getTrafficBase(props.node))
 const trafficUsedPercentage = computed(() => getTrafficUsedPercentage(props.node))
 const trafficUsed = computed(() => getTrafficUsed(props.node))
 const priceTags = computed(() => getPriceTags(props.node, appStore.lang))
@@ -160,9 +161,9 @@ function openPingDialog() {
             <ProgressThin :percentage="trafficUsedPercentage" status="success" :height="4" />
             <DataTooltip placement="top" class="block">
               <div class="whitespace-pre-wrap text-[11px] text-muted-foreground truncate">
-                {{ formatBytes(trafficUsed) }} /
+                {{ formatBytes(trafficUsed, trafficBase) }} /
                 <template v-if="showTrafficProgress(props.node)">
-                  {{ formatBytes(props.node.traffic_limit) }}
+                  {{ formatBytes(props.node.traffic_limit, trafficBase) }}
                 </template>
                 <template v-else>
                   ∞
@@ -173,11 +174,11 @@ function openPingDialog() {
                   <div class="text-[11px] flex flex-col">
                     <div class="flex flex-row items-center gap-1">
                       <Icon icon="tabler:chevron-up" width="12" height="12" />
-                      {{ formatBytes(props.node.net_total_up ?? 0) }}
+                      {{ formatBytes(props.node.net_total_up ?? 0, trafficBase) }}
                     </div>
                     <div class="flex flex-row items-center gap-1">
                       <Icon icon="tabler:chevron-down" width="12" height="12" />
-                      {{ formatBytes(props.node.net_total_down ?? 0) }}
+                      {{ formatBytes(props.node.net_total_down ?? 0, trafficBase) }}
                     </div>
                   </div>
                 </div>

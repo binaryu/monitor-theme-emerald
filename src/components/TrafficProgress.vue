@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ByteBase } from '@/utils/helper'
 import { computed } from 'vue'
 import { formatBytes } from '@/utils/helper'
 import { calculateTrafficUsed } from '@/utils/nodeHelpers'
@@ -8,6 +9,7 @@ export interface TrafficProgressProps {
   download: number
   trafficLimit: number
   trafficLimitType: 'up' | 'down' | 'min' | 'max' | 'sum'
+  trafficBase?: ByteBase
   uploadColor?: string
   downloadColor?: string
   singleColor?: string
@@ -17,6 +19,7 @@ export interface TrafficProgressProps {
 }
 
 const props = withDefaults(defineProps<TrafficProgressProps>(), {
+  trafficBase: 1024,
   uploadColor: undefined,
   downloadColor: undefined,
   singleColor: undefined,
@@ -79,7 +82,7 @@ const progressHeight = computed(() => {
     <div v-if="showIndicator && showProgress" class="traffic-progress__indicator">
       <span>{{ totalPercentage.toFixed(1) }}%</span>
       <span class="traffic-progress__indicator-detail">
-        {{ formatBytes(usedTraffic) }} / {{ formatBytes(trafficLimit) }}
+        {{ formatBytes(usedTraffic, 1, props.trafficBase) }} / {{ formatBytes(trafficLimit, 1, props.trafficBase) }}
       </span>
     </div>
   </div>

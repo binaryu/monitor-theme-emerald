@@ -71,6 +71,7 @@ export interface MonitorNode {
   expires_at: string | null
   expires_in?: number | null
   traffic_limit: number
+  traffic_base?: number
   traffic_mode: string
   traffic_reset_day: number
   total_rx: number

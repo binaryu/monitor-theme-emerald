@@ -4,6 +4,9 @@ import dayjs from 'dayjs'
 const BYTE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'] as const
 const LAST_BYTE_UNIT = BYTE_UNITS.at(-1)
 
+/** 字节换算进制：商家流量可能按 1000 计量，其余场景默认 1024 */
+export type ByteBase = 1000 | 1024
+
 /** 时间单位配置（秒为单位） */
 const TIME_UNITS = [
   { value: 86400, label: '天' },
@@ -44,11 +47,11 @@ const DEFAULT_BYTE_DECIMALS: ByteDecimalsConfig = {
  * @param decimals 小数位数
  * @returns 格式化后的字符串，如 "1.5 GB"
  */
-export function formatBytes(bytes: number, decimals = 1): string {
+export function formatBytes(bytes: number, decimals = 1, base: ByteBase = 1024): string {
   if (bytes === 0)
     return '0 B'
 
-  const k = 1024
+  const k = base
   const i = Math.floor(Math.log(bytes) / Math.log(k))
   const unit = BYTE_UNITS[i] ?? LAST_BYTE_UNIT
   return `${(bytes / k ** i).toFixed(decimals)} ${unit}`
@@ -60,7 +63,7 @@ export function formatBytes(bytes: number, decimals = 1): string {
  * @param config 精度配置
  * @returns 格式化后的字符串，如 "1.5 GB"
  */
-export function formatBytesWithConfig(bytes: number, config?: ByteDecimalsConfig): string {
+export function formatBytesWithConfig(bytes: number, config?: ByteDecimalsConfig, base: ByteBase = 1024): string {
   const mergedConfig = { ...DEFAULT_BYTE_DECIMALS, ...config }
 
   if (bytes === 0) {
@@ -70,7 +73,7 @@ export function formatBytesWithConfig(bytes: number, config?: ByteDecimalsConfig
     return '0 B'
   }
 
-  const k = 1024
+  const k = base
   const i = Math.floor(Math.log(bytes) / Math.log(k))
 
   // 获取对应单位的精度配置
@@ -103,7 +106,7 @@ export function formatBytesWithConfig(bytes: number, config?: ByteDecimalsConfig
  * @param config 精度配置
  * @returns 分离的数值和单位，如 { value: "1.5", unit: "GB" }
  */
-export function formatBytesSplit(bytes: number, config?: ByteDecimalsConfig): { value: string, unit: string } {
+export function formatBytesSplit(bytes: number, config?: ByteDecimalsConfig, base: ByteBase = 1024): { value: string, unit: string } {
   const mergedConfig = { ...DEFAULT_BYTE_DECIMALS, ...config }
 
   if (bytes === 0) {
@@ -112,7 +115,7 @@ export function formatBytesSplit(bytes: number, config?: ByteDecimalsConfig): { 
     return { value: '0', unit: 'B' }
   }
 
-  const k = 1024
+  const k = base
   const i = Math.floor(Math.log(bytes) / Math.log(k))
 
   const unitKey = BYTE_UNITS[i]

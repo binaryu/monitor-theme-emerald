@@ -49,6 +49,7 @@ export interface NodeData {
   tags: string
   hidden: boolean
   traffic_limit: number
+  traffic_base?: number
   traffic_limit_type: TrafficLimitType
   month_used?: number
   created_at: string
@@ -165,6 +166,7 @@ export function convertMonitorNodeToNodeData(node: MonitorNode): NodeData {
     tags: '',
     hidden: !node.public,
     traffic_limit: node.traffic_limit ?? 0,
+    traffic_base: node.traffic_base,
     traffic_limit_type: parseTrafficMode(node.traffic_mode),
     month_used: node.month_used,
     created_at: '',
