@@ -11,7 +11,7 @@ import { useBackgroundSurface } from '@/composables/useBackgroundSurface'
 import { useNodeFormatters } from '@/composables/useNodeFormatters'
 import { useAppStore } from '@/stores/app'
 import { formatDateTime, getStatus } from '@/utils/helper'
-import { formatOfflineTime, getCustomTags, getPriceTags, getRemainingTimeTagClass, getRemarkTags, getTrafficUsed, getTrafficUsedPercentage, hasRegion, showTrafficProgress } from '@/utils/nodeHelpers'
+import { formatOfflineTime, getCustomTags, getPriceTags, getRemainingTimeTagClass, getRemarkTags, getTrafficBase, getTrafficUsed, getTrafficUsedPercentage, hasRegion, showTrafficProgress } from '@/utils/nodeHelpers'
 import { getOSImage, getOSName } from '@/utils/osImageHelper'
 import { getFlagSrc, getRegionDisplayName } from '@/utils/regionHelper'
 
@@ -332,8 +332,8 @@ function getRowTransitionStyle(index: number): Record<string, string> {
                         {{ getTrafficUsedPercentage(node).toFixed(1) }}%
                       </span>
                       <span class="hidden group-hover:inline">
-                        {{ formatBytes(getTrafficUsed(node)) }} /
-                        <template v-if="showTrafficProgress(node)">{{ formatBytes(node.traffic_limit) }}</template>
+                        {{ formatBytes(getTrafficUsed(node), getTrafficBase(node)) }} /
+                        <template v-if="showTrafficProgress(node)">{{ formatBytes(node.traffic_limit, getTrafficBase(node)) }}</template>
                         <template v-else>∞</template>
                       </span>
                     </div>
@@ -343,17 +343,18 @@ function getRowTransitionStyle(index: number): Record<string, string> {
                       :download="node.month_rx ?? node.net_total_down ?? 0"
                       :traffic-limit="node.traffic_limit"
                       :traffic-limit-type="(node.traffic_limit_type || 'sum')"
+                      :traffic-base="getTrafficBase(node)"
                       height="4px"
                     />
                   </div>
                   <template #content>
                     <span class="flex flex-row gap-0.5 items-center whitespace-nowrap">
                       <Icon icon="tabler:chevron-up" width="12" height="12" />
-                      {{ formatBytes(node.net_total_up ?? 0) }}
+                      {{ formatBytes(node.net_total_up ?? 0, getTrafficBase(node)) }}
                     </span>
                     <span class="flex flex-row gap-0.5 items-center whitespace-nowrap">
                       <Icon icon="tabler:chevron-down" width="12" height="12" />
-                      {{ formatBytes(node.net_total_down ?? 0) }}
+                      {{ formatBytes(node.net_total_down ?? 0, getTrafficBase(node)) }}
                     </span>
                   </template>
                 </DataTooltip>

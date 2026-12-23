@@ -26,6 +26,11 @@ export function showTrafficProgress(node: NodeData): boolean {
   return node.traffic_limit > 0
 }
 
+/** 节点流量的商家计量进制；旧版 Hub 没有该字段或值异常时按 1024 处理 */
+export function getTrafficBase(node: Pick<NodeData, 'traffic_base'>): 1000 | 1024 {
+  return node.traffic_base === 1000 ? 1000 : 1024
+}
+
 export function getTrafficUsed(node: NodeData): number {
   if (typeof node.month_used === 'number' && node.month_used >= 0)
     return node.month_used
